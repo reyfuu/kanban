@@ -5,12 +5,12 @@ import { formatSubStatsSummary, getCharacterBuildGuide, getPrimaryF2PWeapon } fr
 import { ArtifactSetIcon, WeaponIcon } from './GearIcons';
 import { Avatar, Dialog, Icon } from './ui';
 
-export function AddCharacterModal({ stages, onClose, onAddCard }: { stages: { id: string; label: string }[]; onClose: () => void; onAddCard: (card: UserCard) => boolean }) {
+export function AddCharacterModal({ stages, initialStage, onClose, onAddCard }: { stages: { id: string; label: string }[]; initialStage?: string; onClose: () => void; onAddCard: (card: UserCard) => boolean }) {
   const [error, setError] = useState('');
   const [game, setGame] = useState<GameType | 'ALL'>('ALL');
   const [search, setSearch] = useState('');
   const [selected, setSelected] = useState('');
-  const [stage, setStage] = useState('BACKLOG');
+  const [stage, setStage] = useState(initialStage ?? stages[0]?.id ?? 'BACKLOG');
   const [priority, setPriority] = useState<PriorityLevel>('MEDIUM');
   const [applyF2P, setApplyF2P] = useState(true);
   const characters = CHARACTERS_DATABASE.filter(character => (game === 'ALL' || character.game === game) && character.name.toLowerCase().includes(search.toLowerCase()));

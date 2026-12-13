@@ -133,5 +133,6 @@ export interface CharacterBuildGuide {
   subStats: string;
   weapons: WeaponRecommendation[];
   teams: TeamRecommendation[];
+  teamSourceUrl?: string;
   isGenericFallback?: boolean;
 }

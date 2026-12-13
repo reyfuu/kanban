@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { BOARD_GROUPS, MAX_COLUMNS, STAGES, columnsFor, isBoardState, moveCard, patchBoard, removeColumn, reorderColumns, stageOptions } from './board';
+import { BOARD_GROUPS, MAX_COLUMNS, STAGES, columnsFor, isBoardState, moveCard, patchBoard, removeBoard, removeColumn, reorderColumns, stageOptions } from './board';
 import { parseBackup } from './backup';
 import { INITIAL_DEMO_CARDS, INITIAL_ROUTINE, INITIAL_STAMINA, loadCards, restoreBackup } from './storage';
 
@@ -204,5 +204,34 @@ describe('Menghapus kolom bawaan', () => {
     expect(reject(undefined)).toBe(true);
     expect(reject(['READY', 'READY'])).toBe(false);
     expect(reject(Array.from({ length: BOARD_GROUPS.length + 1 }, (_, index) => `stage-${index}`))).toBe(false);
+  });
+});
+
+describe('Menghapus papan', () => {
+  const twoBoards = { boards: [{ id: 'main', name: 'Papan utama' }, { id: 'abyss', name: 'Tim Abyss' }], activeId: 'abyss' };
+
+  it('menghapus papan aktif beserta kartunya dan berpindah ke papan yang tersisa', () => {
+    const mainCard = { ...INITIAL_DEMO_CARDS[0]!, id: 'c-main' };
+    const abyssCard = { ...INITIAL_DEMO_CARDS[1]!, id: 'c-abyss', boardId: 'abyss' };
+    const next = removeBoard(twoBoards, [mainCard, abyssCard], 'abyss');
+    expect(next.boards).toEqual({ boards: [{ id: 'main', name: 'Papan utama' }], activeId: 'main' });
+    expect(next.cards).toEqual([mainCard]);
+    expect(isBoardState(next.boards)).toBe(true);
+  });
+
+  it('mengizinkan menghapus papan utama selama masih ada papan lain', () => {
+    const mainCard = { ...INITIAL_DEMO_CARDS[0]!, id: 'c-main' };
+    const abyssCard = { ...INITIAL_DEMO_CARDS[1]!, id: 'c-abyss', boardId: 'abyss' };
+    const next = removeBoard({ ...twoBoards, activeId: 'main' }, [mainCard, abyssCard], 'main');
+    expect(next.boards).toEqual({ boards: [{ id: 'abyss', name: 'Tim Abyss' }], activeId: 'abyss' });
+    expect(next.cards).toEqual([abyssCard]);
+    expect(isBoardState(next.boards)).toBe(true);
+  });
+
+  it('menolak menghapus papan terakhir atau id yang tidak ada', () => {
+    const single = { boards: [{ id: 'main', name: 'Papan utama' }], activeId: 'main' };
+    const cards = [INITIAL_DEMO_CARDS[0]!];
+    expect(removeBoard(single, cards, 'main')).toEqual({ boards: single, cards });
+    expect(removeBoard(twoBoards, cards, 'missing')).toEqual({ boards: twoBoards, cards });
   });
 });

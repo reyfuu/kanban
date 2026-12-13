@@ -63,7 +63,7 @@ export function isBoardState(value: unknown): value is BoardState {
       && validStageList(board.columnOrder, BOARD_GROUPS.length + MAX_COLUMNS)
       && validStageList(board.hiddenColumns, BOARD_GROUPS.length))
     && new Set(state.boards.map(board => board.id)).size === state.boards.length
-    && state.boards.some(board => board.id === 'main') && state.boards.some(board => board.id === state.activeId);
+    && state.boards.some(board => board.id === state.activeId);
 }
 
 export function cardsOnBoard(cards: UserCard[], boardId: string) {
@@ -119,6 +119,15 @@ export function removeColumn(boards: BoardState, cards: UserCard[], boardId: str
       ...(board?.columnOrder ? { columnOrder: board.columnOrder.filter(stage => stage !== columnId) } : {}),
     }),
     cards: cards.map(card => gone.stages.includes(card.stage) ? { ...card, stage: target.stage, updatedAt: Date.now() } : card),
+  };
+}
+
+export function removeBoard(boards: BoardState, cards: UserCard[], boardId: string): { boards: BoardState; cards: UserCard[] } {
+  if (boards.boards.length <= 1 || !boards.boards.some(board => board.id === boardId)) return { boards, cards };
+  const remaining = boards.boards.filter(board => board.id !== boardId);
+  return {
+    boards: { boards: remaining, activeId: boards.activeId === boardId ? remaining[0]!.id : boards.activeId },
+    cards: cards.filter(card => (card.boardId ?? 'main') !== boardId),
   };
 }
 

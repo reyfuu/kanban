@@ -107,9 +107,12 @@ export function CharacterDetailModal({ card, stages, onClose, onSave, onDelete }
           </section>
 
           {f2pTeams.length > 0 && <section className="guide-section">
-            <h3>Rekomendasi Tim F2P (Ramah Budget)</h3>
+            <div className="guide-section-head">
+              <h3>Rekomendasi Tim F2P (Ramah Budget)</h3>
+              {guide.teamSourceUrl && <a href={guide.teamSourceUrl} target="_blank" rel="noreferrer" className="guide-source-link">Sumber: Game8 ↗</a>}
+            </div>
             <div className="guide-team-list">
-              {f2pTeams.map(team => <div key={team.name} className="guide-team-card is-f2p">
+              {f2pTeams.map((team, idx) => <div key={`${team.name}-${idx}`} className="guide-team-card is-f2p">
                 <div className="guide-team-head">
                   <span className="guide-badge tier-f2p">Tim F2P</span>
                   <strong>{team.name}</strong>
@@ -129,9 +132,12 @@ export function CharacterDetailModal({ card, stages, onClose, onSave, onDelete }
           </section>}
 
           {metaTeams.length > 0 && <section className="guide-section">
-            <h3>Rekomendasi Tim Meta (Referensi TC / Komunitas)</h3>
+            <div className="guide-section-head">
+              <h3>Rekomendasi Tim Meta (Game8)</h3>
+              {guide.teamSourceUrl && <a href={guide.teamSourceUrl} target="_blank" rel="noreferrer" className="guide-source-link">Lihat di Game8 ↗</a>}
+            </div>
             <div className="guide-team-list">
-              {metaTeams.map(team => <div key={team.name} className="guide-team-card is-meta">
+              {metaTeams.map((team, idx) => <div key={`${team.name}-${idx}`} className="guide-team-card is-meta">
                 <div className="guide-team-head">
                   <span className="guide-badge tier-meta">Tim Meta</span>
                   <strong>{team.name}</strong>

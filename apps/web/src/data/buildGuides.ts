@@ -1,4 +1,11 @@
 import type { Character, CharacterBuildGuide, TeamRecommendation, WeaponRecommendation } from '../types/kanban';
+import game8TeamsData from './game8Teams.json';
+
+interface Game8Entry {
+  sourceUrl: string;
+  teams: TeamRecommendation[];
+}
+const GAME8_TEAMS = game8TeamsData as Record<string, Game8Entry>;
 
 type CompactWeapon = [name: string, rarity: string, tier: 'F2P' | 'BIS' | 'ALT', source: string, note: string];
 type CompactTeam = [name: string, tier: 'F2P' | 'META', members: string[], note: string];
@@ -2146,9 +2153,26 @@ function zzzFallback(character: Character): CompactGuide {
 
 export function getCharacterBuildGuide(character: Character): CharacterBuildGuide {
   const curated = CURATED_GUIDES[character.id];
-  if (curated) return expandGuide(character.game, curated, false);
-  const fallback = character.game === 'GENSHIN_IMPACT' ? genshinFallback(character) : zzzFallback(character);
-  return expandGuide(character.game, fallback, true);
+  const base = curated
+    ? expandGuide(character.game, curated, false)
+    : expandGuide(character.game, character.game === 'GENSHIN_IMPACT' ? genshinFallback(character) : zzzFallback(character), true);
+
+  const game8 = GAME8_TEAMS[character.id];
+  if (!game8 || game8.teams.length === 0) return base;
+
+  const game8F2P = game8.teams.filter(team => team.tier === 'F2P');
+  const game8Meta = game8.teams.filter(team => team.tier === 'META');
+  const fallbackF2P = base.teams.filter(team => team.tier === 'F2P').slice(0, 1);
+  const fallbackMeta = base.teams.filter(team => team.tier === 'META').slice(0, 1);
+
+  return {
+    ...base,
+    teams: [
+      ...(game8F2P.length > 0 ? game8F2P : fallbackF2P),
+      ...(game8Meta.length > 0 ? game8Meta : fallbackMeta),
+    ],
+    teamSourceUrl: game8.sourceUrl,
+  };
 }
 
 export function getPrimaryF2PWeapon(guide: CharacterBuildGuide): WeaponRecommendation {

@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <rect width="64" height="64" rx="16" fill="#101414"/>
+  <rect x="2" y="2" width="60" height="60" rx="14" stroke="#303a33" stroke-width="2.5"/>
+  <!-- 3 Kanban columns -->
+  <rect x="12" y="16" width="11" height="32" rx="3.5" fill="#233022" stroke="#b9d99b" stroke-width="2.2"/>
+  <rect x="26.5" y="16" width="11" height="23" rx="3.5" fill="#b9d99b"/>
+  <rect x="41" y="24" width="11" height="24" rx="3.5" fill="#233022" stroke="#b9d99b" stroke-width="2.2"/>
+  <!-- Hoyo 4-point star sparkle -->
+  <path d="M46.5 10.5L48.1 14.9L52.5 16.5L48.1 18.1L46.5 22.5L44.9 18.1L40.5 16.5L44.9 14.9L46.5 10.5Z" fill="#e4cc9a"/>
+</svg>
